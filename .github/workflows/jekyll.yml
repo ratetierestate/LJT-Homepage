@@ -1,5 +1,4 @@
-# Workflow for building and deploying an Academic Pages / Jekyll site to GitHub Pages
-name: Deploy Academic Pages template site to Pages
+name: Build and deploy Jekyll site to Pages
 
 on:
   push:
@@ -8,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  administration: write
   pages: write
   id-token: write
 
@@ -19,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      pages_enabled: ${{ steps.pages.outcome == 'success' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - name: Setup Ruby, JRuby and TruffleRuby
+      - name: Setup Ruby
         uses: ruby/setup-ruby@v1.328.0
         with:
           ruby-version: '3.1'
@@ -37,19 +37,22 @@ jobs:
       - name: Minify JS files
         run: |
           uglifyjs assets/js/plugins/jquery.greedy-navigation.js assets/js/_main.js assets/js/theme.js -c -m -o assets/js/main.min.js
-      - name: Configure GitHub Pages
+      - name: Check GitHub Pages configuration
         id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v6.0.0
         with:
-          enablement: true
+          enablement: false
       - name: Build with Jekyll
-        run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
+        run: bundle exec jekyll build --baseurl "/LJT-Homepage"
         env:
           JEKYLL_ENV: production
       - name: Upload GitHub Pages artifact
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v5.0.0
 
   deploy:
+    if: needs.build.outputs.pages_enabled == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
