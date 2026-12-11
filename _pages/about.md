@@ -8,7 +8,7 @@ redirect_from:
   - /about.html
 ---
 
-I am a first-year PhD candidate at [HKUST NLP Group](https://github.com/HKUST-NLP) at the Hong Kong University of Science and Technology, supervised by Professor Junxian He. My research focuses on natural language processing and machine learning.
+I am a first-year PhD candidate at HKUST NLP Group at the Hong Kong University of Science and Technology, supervised by Professor Junxian He. My research focuses on natural language processing and machine learning.
 
 ## Education
 
